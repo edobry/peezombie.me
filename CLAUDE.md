@@ -94,11 +94,17 @@ payload, `_headers`, and the static assets — as one Worker deployment. It need
 builds from the git repo can never receive it. That is the same fact from both ends — it is why the
 site moved off Railway, and why merging no longer publishes.
 
-**Rollback is not "point back at Railway".** Railway still exists and still builds from `main`, but
-`main` now carries the fetching shell, so its next build would serve a shell whose payload 404s.
-Rolling back means redeploying Railway's older, pre-cutover *inlined* deployment from its deployment
-history — and then repointing DNS. If Railway is decommissioned, that path goes with it; the
-Worker's own deployment history becomes the rollback instead.
+**Railway is disconnected** (2026-09-02, mt#4891). The service still exists and its last build is
+still running, but it is no longer wired to this repo and no longer builds on a push. Nothing points
+at it. The service was deliberately disconnected rather than deleted: disconnecting is reversible,
+deleting is not, and nothing depended on deleting it. Whether to delete it is an open operator
+decision with no date attached.
+
+**Rollback**
+
+Restore a known-good private backup of the matching shell, payload and Worker, or rebuild
+the last known-good revision with its matching local archive. Verify the result locally before
+redeploying. Keep the backup and corpus out of Git. Railway has no pre-cutover copy to restore.
 
 ## Working this project with Minsky
 
